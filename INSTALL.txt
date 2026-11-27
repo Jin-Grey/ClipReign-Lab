@@ -1,0 +1,14 @@
+CLIPREIGN LAB — CLICKABLE DASHBOARD FIX v2
+
+This corrects the exact remaining invalid Tkinter call: value.pack(..., cursor='hand2'). The cursor is now configured on the Label widget itself, not passed to pack().
+
+1. Close ClipReign Lab.
+2. Replace E:\\ClipReign-App\\app.py with this app.py.
+3. Keep your existing assets folder unchanged.
+4. In VS Code PowerShell, from E:\\ClipReign-App, run:
+
+.\\.venv\\Scripts\\python.exe -m PyInstaller --noconfirm --clean --windowed --name "ClipReign Lab" --icon "assets\\ClipReign.ico" --add-data "assets;assets" --collect-all yt_dlp app.py
+
+5. Launch the newly built EXE at dist\\ClipReign Lab\\ClipReign Lab.exe.
+
+Important: overwrite the previous app.py with this v2 file before rebuilding. Your downloads and SQLite history are not deleted or modified by this UI fix.
