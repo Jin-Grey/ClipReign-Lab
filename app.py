@@ -1,4 +1,5 @@
 import os
+import sys
 import queue
 import sqlite3
 import threading
@@ -57,6 +58,20 @@ class ClipReignApp:
         self.root = root
         self.root.title("ClipReign Lab | Video Downloader")
         self.root.geometry("1050x760")
+
+        # Resolve bundled assets in both normal Python and PyInstaller builds.
+        self.asset_dir = Path(
+            getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)
+        ) / "assets"
+
+        icon_path = self.asset_dir / "ClipReign.ico"
+        if icon_path.exists():
+            try:
+                self.root.iconbitmap(str(icon_path))
+            except tk.TclError:
+                pass
+
+        self.logo_image = None
         self.root.minsize(850, 650)
         self.root.configure(bg="#10101c")
         self.build_ui()
@@ -66,10 +81,31 @@ class ClipReignApp:
 
     def build_ui(self):
         header = tk.Frame(self.root, bg="#10101c")
-        header.pack(fill="x", padx=24, pady=(20, 12))
+        header.pack(fill="x", padx=24, pady=(16, 12))
+
+        # Display the crowned CR brand mark inside the app header.
+        logo_path = self.asset_dir / "ClipReign_icon.png"
+        if logo_path.exists():
+            try:
+                self.logo_image = tk.PhotoImage(file=str(logo_path))
+                # The source artwork is 512x512; scale it down for the header.
+                shrink_by = max(1, self.logo_image.width() // 112)
+                if shrink_by > 1:
+                    self.logo_image = self.logo_image.subsample(shrink_by, shrink_by)
+                tk.Label(
+                    header,
+                    image=self.logo_image,
+                    bg="#10101c",
+                    bd=0,
+                ).pack(side="left", padx=(0, 16))
+            except tk.TclError:
+                self.logo_image = None
+
+        brand_text = tk.Frame(header, bg="#10101c")
+        brand_text.pack(side="left", fill="y", pady=(10, 0))
 
         tk.Label(
-            header,
+            brand_text,
             text="CLIPREIGN",
             font=("Segoe UI", 25, "bold"),
             fg="#c58aff",
@@ -77,7 +113,7 @@ class ClipReignApp:
         ).pack(anchor="w")
 
         tk.Label(
-            header,
+            brand_text,
             text="LAB  /  CAMPAIGN VIDEO DOWNLOADER",
             font=("Segoe UI", 9, "bold"),
             fg="#9a91ad",
