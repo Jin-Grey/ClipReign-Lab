@@ -72,12 +72,79 @@ class ClipReignApp:
                 pass
 
         self.logo_image = None
+        self.splash_image = None
+        self.splash_window = None
         self.root.minsize(850, 650)
         self.root.configure(bg="#10101c")
+
+        # Keep the main window hidden while the branded startup screen runs.
+        self.root.withdraw()
+        self.show_startup_splash()
         self.build_ui()
         self.load_history()
         self.process_events()
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
+
+        # Show the main downloader after the splash animation.
+        self.root.after(2200, self.finish_startup_splash)
+
+    def show_startup_splash(self):
+        self.splash_window = tk.Toplevel(self.root)
+        self.splash_window.overrideredirect(True)
+        self.splash_window.configure(bg="#100817")
+        self.splash_window.attributes("-topmost", True)
+
+        splash_path = self.asset_dir / "ClipReign_splash.png"
+        if splash_path.exists():
+            try:
+                self.splash_image = tk.PhotoImage(file=str(splash_path))
+                # Reduce the poster to a compact splash-window size.
+                factor = max(1, (self.splash_image.width() + 359) // 360)
+                if factor > 1:
+                    self.splash_image = self.splash_image.subsample(factor, factor)
+                tk.Label(
+                    self.splash_window,
+                    image=self.splash_image,
+                    bg="#100817",
+                    bd=0,
+                ).pack(padx=8, pady=(8, 2))
+            except tk.TclError:
+                self.splash_image = None
+
+        tk.Label(
+            self.splash_window,
+            text="INITIALIZING CLIPREIGN LAB",
+            font=("Segoe UI", 9, "bold"),
+            fg="#d8b5ff",
+            bg="#100817",
+        ).pack(pady=(5, 4))
+
+        self.splash_progress = ttk.Progressbar(
+            self.splash_window, mode="indeterminate", length=260
+        )
+        self.splash_progress.pack(padx=24, pady=(0, 14))
+        self.splash_progress.start(12)
+
+        self.splash_window.update_idletasks()
+        width = self.splash_window.winfo_reqwidth()
+        height = self.splash_window.winfo_reqheight()
+        screen_width = self.splash_window.winfo_screenwidth()
+        screen_height = self.splash_window.winfo_screenheight()
+        x = max(0, (screen_width - width) // 2)
+        y = max(0, (screen_height - height) // 2)
+        self.splash_window.geometry(f"{width}x{height}+{x}+{y}")
+
+    def finish_startup_splash(self):
+        if self.splash_window is not None:
+            try:
+                self.splash_progress.stop()
+                self.splash_window.destroy()
+            except tk.TclError:
+                pass
+            self.splash_window = None
+
+        self.root.deiconify()
+        self.root.lift()
 
     def build_ui(self):
         header = tk.Frame(self.root, bg="#10101c")
